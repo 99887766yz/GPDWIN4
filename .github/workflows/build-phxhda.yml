@@ -25,13 +25,8 @@ jobs:
       - name: Build PhxHDA.kext
         run: |
           cd "$GITHUB_WORKSPACE/src/phxhda"
-          ln -s /tmp/Lilu/build/Debug/Lilu.kext .
-          ln -s /tmp/MacKernelSDK .
-          if [ -f "build.sh" ]; then
-            chmod +x build.sh && ./build.sh
-          else
-            xcodebuild -configuration Release
-          fi
+          chmod +x build.sh
+          ./build.sh /tmp/MacKernelSDK /tmp/Lilu
           mkdir -p /tmp/output
           find . -name "PhxHDA.kext" -exec cp -R {} /tmp/output/ \;
 
