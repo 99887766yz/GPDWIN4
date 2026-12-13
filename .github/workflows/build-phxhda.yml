@@ -1,0 +1,42 @@
+name: Build PhxHDA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Clone Lilu and MacKernelSDK
+        run: |
+          GH="https://github.com"
+          git clone "$GH/acidanthera/Lilu.git" /tmp/Lilu
+          git clone "$GH/acidanthera/MacKernelSDK.git" /tmp/MacKernelSDK
+
+      - name: Build Lilu Debug
+        run: |
+          cd /tmp/Lilu
+          ln -s /tmp/MacKernelSDK .
+          xcodebuild -configuration Debug
+
+      - name: Build PhxHDA.kext
+        run: |
+          cd "$GITHUB_WORKSPACE/src/phxhda"
+          ln -s /tmp/Lilu/build/Debug/Lilu.kext .
+          ln -s /tmp/MacKernelSDK .
+          if [ -f "build.sh" ]; then
+            chmod +x build.sh && ./build.sh
+          else
+            xcodebuild -configuration Release
+          fi
+          mkdir -p /tmp/output
+          find . -name "PhxHDA.kext" -exec cp -R {} /tmp/output/ \;
+
+      - name: Upload PhxHDA.kext Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhxHDA-kext
+          path: /tmp/output/PhxHDA.kext
